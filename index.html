@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강좌 틈새 지도</title>
+<style>
+:root{--ac:#0F766E;--ac2:#E6F4F2;--warn:#C2410C;--warn2:#FFF1E8;--ink:#1d1d1f;--sub:#62666d;--line:#e2e4e7;--bg:#f6f7f8;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 16px 0}
+h1{font-size:20px;margin:0 0 2px}h1 b{color:var(--ac)}.lead{color:var(--sub);font-size:13px;margin:0 0 10px}
+nav{display:flex;gap:2px;overflow-x:auto}nav button{flex:1;min-width:92px;border:0;background:none;padding:10px 4px;font-size:14px;color:var(--sub);border-bottom:3px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+nav button.on{color:var(--ink);font-weight:700;border-color:var(--ac)}
+main{max-width:880px;margin:0 auto;padding:14px 16px 40px}.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+.card h2{font-size:16px;margin:0 0 8px}.small{font-size:12px;color:var(--sub)}
+select,input,textarea{font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;font-family:inherit;background:#fff;max-width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:9px 0}.item:first-child{border-top:0}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#eef0f2;color:#333;margin:0 4px 2px 0}
+.tag.ac{background:var(--ac2);color:var(--ac);font-weight:700}.tag.w{background:var(--warn2);color:var(--warn);font-weight:700}
+.big{font-size:24px;font-weight:800}.ac{color:var(--ac)}.wc{color:var(--warn)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi{border:1px solid var(--line);border-radius:10px;padding:10px}
+.kpi .l{font-size:12px;color:var(--sub)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}td.n,th.n{text-align:right}
+.note{background:#fafafa;border-left:4px solid var(--ac);padding:8px 10px;font-size:13px}
+.bar{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid #999;padding-top:6px}
+.bar div{flex:1;background:#c9ccd1;position:relative;min-height:1px}.bar div.hl{background:var(--warn)}.bar div.k{background:var(--ac)}
+.bar div span{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:10px;color:#333}
+.axis{display:flex;gap:3px;font-size:10px;color:var(--sub)}.axis div{flex:1;text-align:center}
+button.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+button.g{background:#fff;color:var(--ac);border:1px solid var(--ac);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+.chk label{display:inline-flex;align-items:center;gap:4px;margin:0 10px 4px 0;font-size:14px}
+@media(max-width:560px){.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>강좌 <b>틈새</b> 지도</h1>
+<p class="lead">공공 스포츠센터 강좌가 닿지 않는 아이·이웃을 찾아 잇습니다 · 한국체육산업개발 강좌정보 4종 + 학교 통계</p>
+<nav id="nav">
+<button data-t="t1" class="on">방과후 연결</button>
+<button data-t="t2">문턱 낮은 강좌</button>
+<button data-t="t3">기관 편성판</button>
+<button data-t="t4">없나요? 남기기</button>
+</nav>
+</header>
+<main>
+<!-- 1 방과후 연결 -->
+<section class="tab on" id="t1">
+<div class="card"><h2>우리 학교에서 하교 뒤 갈 수 있는 강좌</h2>
+<div class="row"><select id="c1"></select><select id="s1"></select>
+<select id="h1"><option value="13:00">하교 13:00 (1·2학년)</option><option value="14:00">하교 14:00</option><option value="15:00" selected>하교 15:00 (3·4학년)</option><option value="16:00">하교 16:00</option></select>
+<select id="w1"><option value="월">월</option><option value="화">화</option><option value="수">수</option><option value="목">목</option><option value="금">금</option></select></div>
+<p class="small" id="dist1"></p>
+<div id="r1"></div></div>
+<div class="card"><h2>이 센터 어린이 강좌는 몇 시에 열리나 (2025년 평일, 월평균 정원)</h2>
+<div class="bar" id="bar1"></div><div class="axis" id="ax1"></div>
+<p class="small">주황 = 13~15시 시작(저학년 하교 직후). 신청 인원·잔여석은 공개되지 않아 정원(공급)만 보입니다.</p></div>
+</section>
+<!-- 2 함께 운동 -->
+<section class="tab" id="t2">
+<div class="card"><h2>장애가 있을 때 먼저 문의해 볼 강좌</h2>
+<div class="row"><select id="c2"></select>
+<select id="d2"><option value="지체">지체장애</option><option value="시각">시각장애</option><option value="청각">청각장애</option><option value="발달">발달장애(지적·자폐성)</option></select>
+<select id="a2"><option value="kid">아동·청소년</option><option value="adult">성인</option></select></div>
+<p class="small" id="why2"></p>
+<div id="r2"></div>
+<div class="note">아래는 공개된 강좌 칸(정원·종목·시간·대상)으로 고른 <b>문의 후보</b>이며 참여 확정이 아닙니다. 센터에 물어볼 것: <b id="ask2"></b>. 확인 결과는 '없나요? 남기기'로 쌓여 기관 개방 자료가 됩니다.</div></div>
+</section>
+<!-- 3 기관 편성판 -->
+<section class="tab" id="t3">
+<div class="card"><h2>센터별 틈새 진단</h2>
+<div class="row"><select id="c3"></select></div>
+<div class="kpis" id="k3" style="margin-top:10px"></div>
+<p class="small" id="n3"></p></div>
+<div class="card"><h2>13~15시 반 신설 시뮬레이션</h2>
+<div class="row">신설 반 <input id="nc" type="number" value="3" min="0" max="20" style="width:70px"> 개 × 반당 정원 <input id="cp" type="number" value="12" min="4" max="30" style="width:70px"> 명 · 그중 함께반(통합반) <input id="nm" type="number" value="1" min="0" max="10" style="width:60px"> 개</div>
+<div id="sim3" style="margin-top:10px"></div></div>
+<div class="card"><h2>편성 제안표(자동 작성)</h2><div id="p3"></div></div>
+</section>
+<!-- 4 개방 수요 적립 -->
+<section class="tab" id="t4">
+<div class="card"><h2>찾는 강좌·정보가 없나요?</h2>
+<p class="small">남긴 요청은 ① 센터에는 '신설 수요', ② 기관 공공데이터 담당에는 '추가 개방 요청'으로 월별 집계됩니다. 개인정보는 받지 않습니다.</p>
+<div class="row" style="margin:6px 0"><select id="c4"></select>
+<select id="k4"><option>강좌가 없어요(신설 요청)</option><option>정보가 없어요(개방 요청)</option></select></div>
+<div class="chk" id="q4">
+<label><input type="checkbox" value="잔여석·대기 인원">잔여석·대기 인원</label>
+<label><input type="checkbox" value="장애인 이용 가능 여부(보조·탈의실·승강기)">장애인 이용 가능 여부</label>
+<label><input type="checkbox" value="13~15시 어린이 강좌">13~15시 어린이 강좌</label>
+<label><input type="checkbox" value="강사 자격(장애인스포츠지도사 등)">강사 자격</label>
+<label><input type="checkbox" value="학교 단체반·셔틀">학교 단체반·셔틀</label></div>
+<textarea id="t4x" rows="2" style="width:100%" placeholder="예) 발달장애 초3 아이가 다닐 수 있는 수영반이 화·목 14시에 있으면 좋겠어요"></textarea>
+<div class="row" style="margin-top:6px"><button class="b" id="save4">남기기</button><button class="g" id="csv4">월별 집계 내려받기(CSV)</button></div>
+<div id="list4" style="margin-top:10px"></div></div>
+</section>
+<p class="small">시제품 · 강좌 자료 기준: <span id="basis"></span>. 학교: 전국초중등학교위치표준데이터(2026-10), 경기도교육청 2025 학교별 현황, 학교알리미 2026 공시(서울). 거리는 직선거리.</p>
+</main>
+<script src="data.js"></script>
+<script>
+const D=window.GAPDATA, $=id=>document.getElementById(id);
+const CEN=Object.keys(D.centers);
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on')});
+['c1','c2','c3','c4'].forEach(id=>{$(id).innerHTML=CEN.map(c=>`<option>${c}</option>`).join('')});
+$('c1').value='분당';$('c3').value='분당';$('basis').textContent=D.basis;
+const mins=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+const fmt=n=>n.toLocaleString('ko-KR');
+// 1 방과후
+function fillSchools(){const c=$('c1').value;const s=D.schools.filter(x=>x.center===c).sort((a,b)=>a.km-b.km);
+ $('s1').innerHTML=s.map(x=>`<option value="${x.km}">${x.school} (${(+x.km).toFixed(1)}km)</option>`).join('');}
+function r1(){const c=$('c1').value,h=mins($('h1').value),w=$('w1').value,km=+$('s1').value||0;
+ const walk=Math.round(km/4*60);$('dist1').textContent=`센터까지 직선 ${km.toFixed(1)}km · 걸어서 약 ${walk}분(시속 4km 가정)`+(km>1?' · 1km 넘음: 늘봄 인솔·보호자 동행 권장':'');
+ const arrive=h+walk+10;
+ const ks=D.classes.filter(x=>x.c===c&&x.kid&&!/유아|유치/.test(x.n+x.tg)&&x.d.includes(w)).sort((a,b)=>mins(a.t0)-mins(b.t0));
+ const ok=ks.filter(x=>mins(x.t0)>=arrive&&mins(x.t0)<=arrive+150);
+ const gap=ok.length?mins(ok[0].t0)-arrive:null;
+ let html=`<p><span class="big ${ok.length?'ac':'wc'}">${ok.length}개</span> 강좌가 하교 후 2시간 반 안에 시작합니다${gap!==null&&gap>40?` · 첫 강좌까지 <b class="wc">${gap}분</b> 빈 시간`:''}</p>`;
+ html+=ok.slice(0,8).map(x=>`<div class="item"><div><b>${x.t0}</b> ${x.n}<br><span class="small">${x.s} · ${x.d} · 정원 ${x.cap}명${x.p?` · ${fmt(+x.p)}원`:''}</span></div><div>${x.water?'<span class="tag ac">수중</span>':''}</div></div>`).join('');
+ if(!ok.length)html+=`<div class="note">이 시간대에 맞는 어린이 강좌가 없습니다. <b>'없나요? 남기기'</b>로 신설 요청을 남기면 센터 편성에 반영됩니다.</div>`;
+ $('r1').innerHTML=html;
+ const hs=D.hours.filter(x=>x.center===c);const mx=Math.max(...hs.map(x=>+x.child_seats_month),1);
+ $('bar1').innerHTML=hs.map(x=>`<div class="${+x.hour>=13&&+x.hour<=15?'hl':'k'}" style="height:${100*x.child_seats_month/mx}%">${+x.child_seats_month>0?`<span>${Math.round(x.child_seats_month)}</span>`:''}</div>`).join('');
+ $('ax1').innerHTML=hs.map(x=>`<div>${x.hour}</div>`).join('');}
+$('c1').onchange=()=>{fillSchools();r1()};['s1','h1','w1'].forEach(i=>$(i).onchange=r1);fillSchools();r1();
+// 2 함께 운동
+const ASK={지체:'승강기·경사로, 입수 보조, 가족 탈의실',시각:'강사 1:1 안내, 레인 배정',청각:'시각 신호·자막 안내',발달:'보호자 동행, 보조 강사, 적응 수업'};
+const RULE={지체:{w:{water:3,small:2,low:0},why:'수중 강좌, 소수 정원'},
+ 시각:{w:{water:2,small:3,low:0},why:'소수 정원·개인 레슨, 수영'},
+ 청각:{w:{water:1,small:2,low:1},why:'소수 정원, 동작 중심 종목'},
+ 발달:{w:{water:2,small:3,low:1},why:'소수 정원, 반복 동작 종목(수영·탁구·트램폴린), 낮 시간'}};
+function r2(){const c=$('c2').value,d=$('d2').value,a=$('a2').value,R=RULE[d];
+ $('why2').textContent='1차 기준(공개 칸): '+R.why;$('ask2').textContent=ASK[d];
+ const pool=D.classes.filter(x=>x.c===c&&(a==='kid'?(x.kid||/청소년/.test(x.tg)):!x.kid)&&x.cap>0);
+ const sc=x=>{const h=+x.t0.slice(0,2);return (x.water?R.w.water:0)+(x.cap<=10?R.w.small:x.cap<=15?R.w.small/2:0)+((h>=10&&h<=15)?R.w.low:0)+(d==='발달'&&/탁구|트램폴린|수영/.test(x.s+x.n)?1:0)};
+ const top=pool.map(x=>({...x,sc:sc(x)})).sort((p,q)=>q.sc-p.sc||p.cap-q.cap).slice(0,8);
+ $('r2').innerHTML=`<p class="small">기관 강좌 자료에 '장애인 대상' 강좌는 <b class="wc">${D.gap.classes_rows_total.toLocaleString()}행 중 ${D.gap.disability_keyword_rows}행</b>입니다. 아래는 일반 강좌 중 먼저 문의해 볼 순서입니다.</p>`+
+ top.map(x=>`<div class="item"><div><b>${x.t0}</b> ${x.n}<br><span class="small">${x.s} · ${x.d} · 정원 ${x.cap}명</span></div><div>${x.water?'<span class="tag ac">수중</span>':''}${x.cap<=10?'<span class="tag ac">소수</span>':''}<span class="tag">점수 ${x.sc}</span></div></div>`).join('')+
+ `<div class="row" style="margin:8px 0"><button class="g" onclick="document.querySelector('[data-t=t4]').click()">이 강좌 참여 가능 여부 문의 남기기</button></div>`;}
+['c2','d2','a2'].forEach(i=>$(i).onchange=r2);r2();
+// 3 기관 편성판
+function r3(){const c=$('c3').value,g=D.gap.child_2025_weekday[c],s=D.gap.schools[c];
+ const kids=s.g1_3_2km;
+ $('k3').innerHTML=`<div class="kpi"><div class="l">2km 안 초등학교</div><div class="big">${s.elem_2km}곳</div></div>
+ <div class="kpi"><div class="l">그 학교 1~3학년</div><div class="big">${kids?fmt(kids)+'명':'—'}</div></div>
+ <div class="kpi"><div class="l">13~15시 어린이 정원(월평균)</div><div class="big wc">${fmt(g.seats_13_15)}석</div></div>
+ <div class="kpi"><div class="l">16~18시 어린이 정원</div><div class="big">${fmt(g.seats_16_18)}석</div></div>
+ <div class="kpi"><div class="l">특수학급 학생(2km)</div><div class="big">${s.special_2km!=null?fmt(s.special_2km)+'명':'—'}</div></div>
+ <div class="kpi"><div class="l">장애인 대상 강좌</div><div class="big wc">0개</div></div>`;
+ $('n3').textContent='학생 수: 경기도교육청 2025 학교별 현황, 서울은 학교알리미 2026 공시. 정원은 2025년 평일 어린이 강좌 월평균.';
+ const nc=+$('nc').value,cp=+$('cp').value,nm=+$('nm').value,add=nc*cp;
+ const after=g.seats_13_15+add;
+ $('sim3').innerHTML=`<p>13~15시 어린이 정원 <b>${fmt(g.seats_13_15)}석 → <span class="ac">${fmt(after)}석</span></b>${kids?` · 주변 1~3학년 1,000명당 <b>${(1000*g.seats_13_15/kids).toFixed(0)}석 → ${(1000*after/kids).toFixed(0)}석</b>`:''}</p>
+ <p class="small">13~15시는 하루 중 강좌 정원이 가장 적은 시간대 — 성인 반을 줄이지 않고 빈 레인·체육관에 반을 더합니다. 함께반 ${nm}개 = 장애 아동 최대 ${nm*3}명(반당 3명, 보조 강사 1명 가정). 반이 절반만 차면 수강 아동 +${Math.round(add/2)}명. 개설은 학교 가신청으로 최소 인원을 넘는 반만.</p>`;
+ const rows=[['1','13:30','수영 기초(1·2학년)','월·수·금',cp,'하교 직후, 학교 단체 인솔'],['2','14:30','놀이체육(1~3학년)','화·목',cp,'늘봄 연계 이동'],['3','14:00','함께반 수영(장애·비장애)','화·목',cp,'장애 아동 3명 포함, 보조 강사 1명'],['4','15:00','줄넘기·탁구(3·4학년)','월·수',cp,'저학년 다음 시간대']].filter(r=>r[0]!=='4'||nc>=4).slice(0,Math.max(nc,1));
+ $('p3').innerHTML=`<table><tr><th>안</th><th>시작</th><th>강좌</th><th>요일</th><th class="n">정원</th><th>비고</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="n">${r[4]}</td><td>${r[5]}</td></tr>`).join('')}</table><p class="small">예시 편성안 — 실제 반 구성은 수영장 레인·강사 일정에 맞춰 센터가 정합니다.</p>`;}
+['c3','nc','cp','nm'].forEach(i=>$(i).oninput=r3);r3();
+// 4 개방 수요 적립
+const KEY='gap_requests_v1';const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+function r4(){const L=load();const by={};L.forEach(x=>{(x.q.length?x.q:['기타']).forEach(q=>{by[q]=(by[q]||0)+1})});
+ $('list4').innerHTML=L.length?`<b>쌓인 요청 ${L.length}건</b><table>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${k}</td><td class="n">${v}</td></tr>`).join('')}</table>`:'<span class="small">아직 남긴 요청이 없습니다.</span>';}
+$('save4').onclick=()=>{const L=load();L.push({m:new Date().toISOString().slice(0,7),c:$('c4').value,k:$('k4').value,q:[...document.querySelectorAll('#q4 input:checked')].map(x=>x.value),t:$('t4x').value.slice(0,200)});
+ try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){};$('t4x').value='';r4();};
+$('csv4').onclick=()=>{const L=load();const csv='월,센터,종류,항목,내용\n'+L.map(x=>[x.m,x.c,x.k,x.q.join('|'),'"'+x.t.replace(/"/g,'""')+'"'].join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='개방수요_월별.csv';a.click();};
+r4();
+// 주소 매개변수로 화면 상태 지정(예: ?tab=t1&c=분당&s=0&h=13:00&w=월&d=지체)
+(()=>{const q=new URLSearchParams(location.search);if(!q.size)return;
+ if(q.get('c')){['c1','c2','c3','c4'].forEach(i=>$(i).value=q.get('c'));fillSchools();}
+ if(q.get('s'))$('s1').selectedIndex=+q.get('s');if(q.get('h'))$('h1').value=q.get('h');if(q.get('w'))$('w1').value=q.get('w');
+ if(q.get('d'))$('d2').value=q.get('d');if(q.get('a'))$('a2').value=q.get('a');r1();r2();r3();
+ if(q.get('tab'))document.querySelector(`[data-t=${q.get('tab')}]`).click();})();
+</script>
+</body>
+</html>
